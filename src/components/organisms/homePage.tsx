@@ -45,7 +45,7 @@ export function HomePage() {
   const data = useQuery(storage, getEventsWithinTimeframe, []);
 
   if (data.length === 0) {
-    return <>No events recorded yet.</>;
+    return <>No events recorded in the last 3 days.</>;
   }
 
   return (
@@ -53,7 +53,7 @@ export function HomePage() {
       position="left"
       sx={{
         [`& .${timelineContentClasses.root}`]: {
-          flex: 0.2,
+          // flex: 0.2,
         },
       }}
     >
@@ -77,7 +77,7 @@ function getEventsWithinTimeframe(s: Storage) {
   return s.getEventsWithinTimeframe(
     // "2025-11-27T00:00:00.000Z",
     // "2025-12-01T00:00:00.000Z"
-    dateToDateTimeString(dayjs().subtract(60, "minutes")),
+    dateToDateTimeString(dayjs().subtract(72, "hours")),
     dateToDateTimeString(dayjs())
   );
 }

@@ -60,7 +60,7 @@ export function App() {
                 <Breadcrumbs>
                   <Button onClick={returnHome}>Home</Button>
                   <Typography sx={{ color: "text.primary" }}>
-                    Create new event
+                    Create new {headerLabels[page.eventType]} event
                   </Typography>
                 </Breadcrumbs>
                 <CreateEventPage {...page} onClose={returnHome} />
@@ -91,3 +91,14 @@ export function App() {
     </ThemeProvider>
   );
 }
+
+const headerLabels: Record<EventTypes, string> = {
+  wakeup: "wake up",
+  eat: "eat",
+  drink: "drink",
+  water: "water",
+  headache: "headache",
+  keyActivity: "key activity",
+  bedtime: "bed time",
+  nonRegularMedication: "non-regular medication",
+};

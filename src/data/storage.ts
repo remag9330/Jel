@@ -57,6 +57,7 @@ export class Storage extends BetterEventTarget<StorageEvents> {
     const transaction = this._db.transaction("events", "readwrite");
     const store = transaction.objectStore("events");
     const req = store.put(event);
+
     return new Promise<void>((resolve, reject) => {
       req.onsuccess = () => {
         this.fireDataChanged();
@@ -113,8 +114,6 @@ export class Storage extends BetterEventTarget<StorageEvents> {
         const db = (event.target as IDBOpenDBRequest).result;
         const store = db.createObjectStore("events", { keyPath: "id" });
         store.createIndex("by_timestamp", "timestamp", { unique: false });
-        store.createIndex("by_startTime", "startTime", { unique: false });
-        store.createIndex("by_endTime", "endTime", { unique: false });
       };
 
       request.onsuccess = () => {

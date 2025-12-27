@@ -17,3 +17,10 @@ export function assert(cond: boolean, message: string): asserts cond is true {
     fail(message);
   }
 }
+
+export function assertNonNull<T>(
+  obj: T | null | undefined,
+  message: string
+): asserts obj is T {
+  assert(obj != null, message);
+}
