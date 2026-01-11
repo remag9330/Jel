@@ -50,12 +50,13 @@ export function DrinkEventEditor({
       drinkType,
       "Drink type should be specified during onComplete"
     );
-    assertNonNull(
-      coffeeType,
-      "Coffee type should be specified during onComplete"
-    );
 
     if (drinkType === "coffee") {
+      assertNonNull(
+        coffeeType,
+        "Coffee type should be specified during onComplete"
+      );
+
       _onComplete({
         ...baseEventFields(),
         type: "drink",
