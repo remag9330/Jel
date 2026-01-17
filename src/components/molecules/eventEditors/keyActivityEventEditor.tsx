@@ -73,7 +73,7 @@ export function KeyActivityEventEditor({
     timestamp,
     where,
     what,
-    workType
+    workType,
   );
 
   const whereValues =
@@ -105,6 +105,7 @@ export function KeyActivityEventEditor({
         label="Activity type"
         value={activityType}
         entries={keyActivityTypesAndLabels}
+        sort="alphabetical"
         onChange={setActivityType}
       />
 
@@ -171,7 +172,7 @@ function tryConstructEvent(
   timestamp: DateTimeString,
   where: string,
   what: string,
-  workType: KeyActivityWorkEvent["workType"] | undefined
+  workType: KeyActivityWorkEvent["workType"] | undefined,
 ): KeyActivityEvent | undefined {
   if (
     keyActivityType === "tv" &&
@@ -306,7 +307,7 @@ function tryConstructEvent(
 
 function isOneOf<const T extends readonly string[]>(
   needle: string | undefined,
-  haystack: T
+  haystack: T,
 ): needle is T[number] {
   return !!needle && haystack.includes(needle);
 }
