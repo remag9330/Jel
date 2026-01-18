@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import EditIcon from "@mui/icons-material/Edit";
 
@@ -9,7 +9,6 @@ import {
   Timeline,
   TimelineConnector,
   TimelineContent,
-  timelineContentClasses,
   TimelineDot,
   TimelineItem,
   TimelineOppositeContent,
@@ -51,55 +50,79 @@ export function HomePage({
   onEditEvent: (e: LogEvent) => void;
 }) {
   const storage = useStorage();
-  const data = useQuery(storage, getEventsWithinTimeframe, []);
+  const [weeksBack, setWeeksBack] = useState(1);
 
-  if (data.length === 0) {
-    return <>No events recorded in the last 3 days.</>;
-  }
+  const getEvents = useCallback(
+    () => getEventsWithinTimeframe(storage, weeksBack),
+    [storage, weeksBack],
+  );
+
+  const data = useQuery(storage, getEvents, []);
 
   return (
-    <Timeline
-      position="left"
-      sx={{
-        [`& .${timelineContentClasses.root}`]: {
-          // flex: 0.2,
-        },
-      }}
-    >
-      {data.map((datum, idx) => (
-        <TimelineItem key={datum.id}>
-          <TimelineOppositeContent color="text.secondary">
-            {dayjs(datum.timestamp).calendar()}
-          </TimelineOppositeContent>
-          <TimelineSeparator>
-            <TimelineDot />
-            {idx !== data.length - 1 && <TimelineConnector />}
-          </TimelineSeparator>
-          <TimelineContent display="flex" justifyContent="space-between">
-            <Button
-              onClick={() => onEditEvent(datum)}
-              style={{
-                maxWidth: "30px",
-                maxHeight: "30px",
-                minWidth: "30px",
-                minHeight: "30px",
-              }}
-            >
-              <EditIcon />
-            </Button>
-            <span>{datum.type}</span>
-          </TimelineContent>
-        </TimelineItem>
-      ))}
-    </Timeline>
+    <>
+      <Button fullWidth onClick={() => setWeeksBack(weeksBack + 1)}>
+        See older...
+      </Button>
+
+      {data.length === 0 ? (
+        <>
+          No events recorded from{" "}
+          {dayjs().subtract(weeksBack, "weeks").calendar()} to{" "}
+          {dayjs()
+            .subtract(weeksBack - 1, "weeks")
+            .calendar()}
+          .
+        </>
+      ) : (
+        <Timeline position="left">
+          {data.map((datum, idx) => (
+            <TimelineItem key={datum.id}>
+              <TimelineOppositeContent color="text.secondary">
+                {dayjs(datum.timestamp).calendar()}
+              </TimelineOppositeContent>
+              <TimelineSeparator>
+                <TimelineDot />
+                {idx !== data.length - 1 && <TimelineConnector />}
+              </TimelineSeparator>
+              <TimelineContent display="flex" justifyContent="space-between">
+                <Button
+                  onClick={() => onEditEvent(datum)}
+                  style={{
+                    maxWidth: "30px",
+                    maxHeight: "30px",
+                    minWidth: "30px",
+                    minHeight: "30px",
+                  }}
+                >
+                  <EditIcon />
+                </Button>
+                <span>{datum.type}</span>
+              </TimelineContent>
+            </TimelineItem>
+          ))}
+        </Timeline>
+      )}
+
+      {weeksBack > 1 && (
+        <Button fullWidth onClick={() => setWeeksBack(weeksBack - 1)}>
+          See newer...
+        </Button>
+      )}
+      {weeksBack !== 1 && (
+        <Button fullWidth onClick={() => setWeeksBack(1)}>
+          See most recent
+        </Button>
+      )}
+    </>
   );
 }
 
-function getEventsWithinTimeframe(s: Storage) {
+function getEventsWithinTimeframe(s: Storage, weeksBack: number) {
   return s.getEventsWithinTimeframe(
     // "2025-11-27T00:00:00.000Z",
     // "2025-12-01T00:00:00.000Z"
-    dateToDateTimeString(dayjs().subtract(72, "hours")),
-    dateToDateTimeString(dayjs()),
+    dateToDateTimeString(dayjs().subtract(weeksBack, "weeks")),
+    dateToDateTimeString(dayjs().subtract(weeksBack - 1, "weeks")),
   );
 }
