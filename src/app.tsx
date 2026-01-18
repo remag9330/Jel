@@ -12,7 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { AddNewEventButton } from "./components/molecules/addNewEventButton";
 import { AddNewEventMenu } from "./components/molecules/addNewEventMenu";
-import type { EventTypes } from "./data/events";
+import type { EventTypes, LogEvent } from "./data/events";
 import { exhaustive } from "./utils/asserts";
 import { HomePage } from "./components/organisms/homePage";
 import { CreateEventPage } from "./components/organisms/createEventPage";
@@ -21,6 +21,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { StorageContextProvider } from "./components/hooks/storage";
 import { Storage } from "./data/storage";
+import { EditEventPage } from "./components/organisms/editEventPage";
 
 const theme = createTheme();
 
@@ -28,6 +29,7 @@ function usePages() {
   return useState<
     | { type: "home" }
     | { type: "createEvent"; eventType: EventTypes; time: DateTimeString }
+    | { type: "editEvent"; event: LogEvent }
   >({ type: "home" });
 }
 
@@ -46,6 +48,7 @@ export function App() {
   }
 
   const returnHome = () => setPage({ type: "home" });
+  const editEvent = (e: LogEvent) => setPage({ type: "editEvent", event: e });
 
   return (
     <ThemeProvider theme={theme}>
@@ -54,7 +57,7 @@ export function App() {
           <CssBaseline />
           <Container maxWidth="md">
             {page.type === "home" ? (
-              <HomePage />
+              <HomePage onEditEvent={editEvent} />
             ) : page.type === "createEvent" ? (
               <Stack gap={2}>
                 <Breadcrumbs>
@@ -64,6 +67,16 @@ export function App() {
                   </Typography>
                 </Breadcrumbs>
                 <CreateEventPage {...page} onClose={returnHome} />
+              </Stack>
+            ) : page.type === "editEvent" ? (
+              <Stack gap={2}>
+                <Breadcrumbs>
+                  <Button onClick={returnHome}>Home</Button>
+                  <Typography sx={{ color: "text.primary" }}>
+                    Edit {headerLabels[page.event.type]} event
+                  </Typography>
+                </Breadcrumbs>
+                <EditEventPage event={page.event} onClose={returnHome} />
               </Stack>
             ) : (
               exhaustive(page, "")

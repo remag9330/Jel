@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+
+import EditIcon from "@mui/icons-material/Edit";
+
 import type { Storage } from "../../data/storage";
 import { useStorage } from "../hooks/storage";
 
@@ -14,11 +17,13 @@ import {
 } from "@mui/lab";
 import dayjs from "dayjs";
 import { dateToDateTimeString } from "../../utils/dateString";
+import { Button } from "@mui/material";
+import type { LogEvent } from "../../data/events";
 
 function useQuery<T>(
   storage: Storage,
   query: (s: Storage) => Promise<T>,
-  defaultValue: T
+  defaultValue: T,
 ): T {
   const [result, setResult] = useState<T>(defaultValue);
 
@@ -31,7 +36,7 @@ function useQuery<T>(
       () => {
         query(storage).then(setResult);
       },
-      { signal: ac.signal }
+      { signal: ac.signal },
     );
 
     return () => ac.abort();
@@ -40,7 +45,11 @@ function useQuery<T>(
   return result;
 }
 
-export function HomePage() {
+export function HomePage({
+  onEditEvent,
+}: {
+  onEditEvent: (e: LogEvent) => void;
+}) {
   const storage = useStorage();
   const data = useQuery(storage, getEventsWithinTimeframe, []);
 
@@ -66,7 +75,20 @@ export function HomePage() {
             <TimelineDot />
             {idx !== data.length - 1 && <TimelineConnector />}
           </TimelineSeparator>
-          <TimelineContent>{datum.type}</TimelineContent>
+          <TimelineContent display="flex" justifyContent="space-between">
+            <Button
+              onClick={() => onEditEvent(datum)}
+              style={{
+                maxWidth: "30px",
+                maxHeight: "30px",
+                minWidth: "30px",
+                minHeight: "30px",
+              }}
+            >
+              <EditIcon />
+            </Button>
+            <span>{datum.type}</span>
+          </TimelineContent>
         </TimelineItem>
       ))}
     </Timeline>
@@ -78,6 +100,6 @@ function getEventsWithinTimeframe(s: Storage) {
     // "2025-11-27T00:00:00.000Z",
     // "2025-12-01T00:00:00.000Z"
     dateToDateTimeString(dayjs().subtract(72, "hours")),
-    dateToDateTimeString(dayjs())
+    dateToDateTimeString(dayjs()),
   );
 }
