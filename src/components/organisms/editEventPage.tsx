@@ -1,3 +1,4 @@
+import Button from "@mui/material/Button";
 import type { LogEvent } from "../../data/events";
 import { exhaustive } from "../../utils/asserts";
 import { useStorage } from "../hooks/storage";
@@ -9,13 +10,51 @@ import { KeyActivityEventEditor } from "../molecules/eventEditors/keyActivityEve
 import { NonRegularMedicationEditor } from "../molecules/eventEditors/nonRegularMedicationEditor";
 import { WakeupEventEditor } from "../molecules/eventEditors/wakeupEventEditor";
 import { WaterEventEditor } from "../molecules/eventEditors/waterEventEditor";
+import { delay } from "../../utils/basicPromises";
 
-type CreateEventPageProps = {
+type EditEventPageProps = {
   event: LogEvent;
   onClose: () => void;
 };
 
-export function EditEventPage({ event, onClose }: CreateEventPageProps) {
+export function EditEventPage({ event, onClose }: EditEventPageProps) {
+  const storage = useStorage();
+
+  const onDelete = async () => {
+    if (
+      !confirm(
+        `You are about to delete this ${event.type} event - is this okay?`,
+      )
+    ) {
+      return;
+    }
+
+    await delay(500);
+
+    if (
+      !confirm(
+        `Are you REALLY sure you wish to delete this ${event.type} event?`,
+      )
+    ) {
+      return;
+    }
+
+    await storage.softDelete(event);
+    onClose();
+  };
+
+  return (
+    <>
+      <EditEventEditor event={event} onClose={onClose} />
+
+      <Button variant="outlined" color="error" fullWidth onClick={onDelete}>
+        Delete
+      </Button>
+    </>
+  );
+}
+
+function EditEventEditor({ event, onClose }: EditEventPageProps) {
   const storage = useStorage();
 
   const onComplete = async (e: LogEvent) => {

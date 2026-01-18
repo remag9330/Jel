@@ -19,7 +19,7 @@ export class Storage extends BetterEventTarget<StorageEvents> {
 
   getEventsWithinTimeframe(
     startTime: DateTimeString,
-    endTime: DateTimeString
+    endTime: DateTimeString,
   ): Promise<LogEvent[]> {
     const transaction = this._db.transaction("events", "readonly");
     const store = transaction.objectStore("events");
@@ -28,7 +28,7 @@ export class Storage extends BetterEventTarget<StorageEvents> {
     const req = index.getAll(range);
 
     return new Promise<LogEvent[]>((resolve, reject) => {
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => resolve(this.filterOutDeletedItems(req.result));
       req.onerror = () => reject(req.error);
     });
   }
@@ -90,6 +90,10 @@ export class Storage extends BetterEventTarget<StorageEvents> {
     return this.update(event);
   }
 
+  private filterOutDeletedItems(arr: LogEvent[]) {
+    return arr.filter((e) => !e.deleted_at);
+  }
+
   private checkIdIsValid(e: LogEvent) {
     if (!e.id) {
       throw new Error("Event has no ID");
@@ -137,7 +141,7 @@ export class Storage extends BetterEventTarget<StorageEvents> {
       console.log("Storage is now persisted.");
     } else {
       console.log(
-        "Storage cannot be persisted - this may resolve itself in the future."
+        "Storage cannot be persisted - this may resolve itself in the future.",
       );
     }
   }
